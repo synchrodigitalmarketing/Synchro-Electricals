@@ -126,17 +126,27 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
   var button = document.getElementById("saveContact");
   if (!button) return;
 
-  // Only the two fields requested are included in the contact record.
+  // The saved contact contains only the requested three fields.
   var contactName = "Mr. Krunal Dobariya";
   var contactPhone = "+91 91063 74391";
+  var contactEmail = "krunal.dobariya@synchroelectricals.in";
+
+  function escapeVCard(value) {
+    return String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
+  }
 
   function makeVCard() {
     return [
       "BEGIN:VCARD",
       "VERSION:3.0",
       "N:Dobariya;Krunal;;;",
-      "FN:" + contactName,
+      "FN:" + escapeVCard(contactName),
       "TEL;TYPE=CELL:" + contactPhone,
+      "EMAIL;TYPE=INTERNET:" + contactEmail,
       "END:VCARD",
       ""
     ].join("\r\n");
@@ -146,48 +156,28 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
     event.preventDefault();
 
     var ua = navigator.userAgent || "";
-    var isAndroid = /Android/i.test(ua);
     var isIOS = /iPad|iPhone|iPod/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-    if (isAndroid) {
-      // Launch Android's native Contacts "insert new contact" screen.
-      // No VCF download is created on Android.
-      // Android ContactsContract.Contacts.CONTENT_URI is
-      // content://com.android.contacts/contacts (not /contacts/insert).
-      // ACTION_INSERT opens the native contact editor with only these extras.
-      var intentUrl = "intent://com.android.contacts/contacts" +
-        "#Intent;scheme=content" +
-        ";action=android.intent.action.INSERT" +
-        ";type=vnd.android.cursor.dir/contact" +
-        ";S.name=" + encodeURIComponent(contactName) +
-        ";S.phone=" + encodeURIComponent(contactPhone) +
-        ";end";
-      window.location.assign(intentUrl);
-      return;
-    }
+    var blob = new Blob([makeVCard()], { type: "text/vcard;charset=utf-8" });
+    var blobUrl = URL.createObjectURL(blob);
 
     if (isIOS) {
-      // iOS Safari opens the vCard contact preview/import experience.
-      // iOS does not expose a supported web API to open its blank New Contact
-      // form directly with fields prefilled, so the vCard is the supported path.
-      var blob = new Blob([makeVCard()], { type: "text/vcard;charset=utf-8" });
-      var blobUrl = URL.createObjectURL(blob);
+      // Safari displays the vCard contact preview, where the user can add it.
       window.location.href = blobUrl;
-      window.setTimeout(function () {
-        URL.revokeObjectURL(blobUrl);
-      }, 60000);
+      window.setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
       return;
     }
 
-    // Non-mobile browsers: open the generated contact data in a new tab;
-    // do not trigger a forced file download.
-    var desktopBlob = new Blob([makeVCard()], { type: "text/vcard;charset=utf-8" });
-    var desktopUrl = URL.createObjectURL(desktopBlob);
-    window.open(desktopUrl, "_blank", "noopener");
-    window.setTimeout(function () {
-      URL.revokeObjectURL(desktopUrl);
-    }, 60000);
+    // Android and desktop browsers save the vCard; opening it imports the
+    // prefilled Name, Mobile Number and Email into the Contacts app.
+    var downloadLink = document.createElement("a");
+    downloadLink.href = blobUrl;
+    downloadLink.download = "Krunal-Dobariya-Synchro-Contact.vcf";
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
   });
 })();
 </script>
