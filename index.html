@@ -153,14 +153,17 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
     if (isAndroid) {
       // Launch Android's native Contacts "insert new contact" screen.
       // No VCF download is created on Android.
-      var intentUrl = "intent://com.android.contacts/contacts/insert" +
+      // Android ContactsContract.Contacts.CONTENT_URI is
+      // content://com.android.contacts/contacts (not /contacts/insert).
+      // ACTION_INSERT opens the native contact editor with only these extras.
+      var intentUrl = "intent://com.android.contacts/contacts" +
         "#Intent;scheme=content" +
         ";action=android.intent.action.INSERT" +
         ";type=vnd.android.cursor.dir/contact" +
         ";S.name=" + encodeURIComponent(contactName) +
         ";S.phone=" + encodeURIComponent(contactPhone) +
         ";end";
-      window.location.href = intentUrl;
+      window.location.assign(intentUrl);
       return;
     }
 
