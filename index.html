@@ -111,7 +111,7 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
         <div class="avatar">KD</div>
         <div><strong>Mr. Krunal Dobariya</strong><span>Director · Synchro Electricals</span></div>
       </div>
-      <a class="save" href="Krunal-Dobariya-Synchro-Contact.vcf" type="text/vcard">
+      <a class="save" href="#" id="saveContact">
         <svg viewBox="0 0 24 24"><path d="M12 15V3m0 12 4-4m-4 4-4-4M4 17v3h16v-3"/></svg>
         Save Contact to Phone
       </a>
@@ -119,5 +119,31 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
     <footer class="footer">POWERING CONNECTIONS WITH <b>SYNCHRO</b></footer>
   </article>
 </main>
+<script>
+document.getElementById('saveContact').addEventListener('click', function (event) {
+  event.preventDefault();
+  var vcard = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N:Dobariya;Krunal;;Mr.;',
+    'FN:Mr. Krunal Dobariya',
+    'ORG:Synchro Electricals Pvt. Ltd.',
+    'TITLE:Director',
+    'TEL;TYPE=CELL,VOICE:+919106374391',
+    'EMAIL;TYPE=INTERNET:krunal.dobariya@synchroelectricals.in',
+    'URL:https://www.synchroelectricals.com/',
+    'END:VCARD',
+    ''
+  ].join('\r\n');
+  var url = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }));
+  var link = document.createElement('a');
+  link.href = url;
+  link.download = 'Krunal-Dobariya-Synchro-Contact.vcf';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+});
+</script>
 </body>
 </html>
