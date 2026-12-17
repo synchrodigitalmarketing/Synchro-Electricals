@@ -137,7 +137,11 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
   ].join('\r\n');
   var blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
   button.href = URL.createObjectURL(blob);
-  button.download = 'Krunal-Dobariya-Synchro-Contact.vcf';
+  // iPhone/iPad: no download attribute, so Safari can show the contact preview.
+  // Android and computers: save as .vcf, to be opened with Contacts.
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!isIOS) button.download = 'Krunal-Dobariya-Synchro-Contact.vcf';
 })();
 </script>
 </body>
