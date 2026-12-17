@@ -121,27 +121,63 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
 </main>
 <script>
 (function () {
-  var button = document.getElementById('saveContact');
+  "use strict";
+
+  var button = document.getElementById("saveContact");
+  if (!button) return;
+
   var vcard = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    'N:Dobariya;Krunal;;Mr.;',
-    'FN:Mr. Krunal Dobariya',
-    'ORG:Synchro Electricals Pvt. Ltd.',
-    'TITLE:Director',
-    'TEL;TYPE=CELL,VOICE:+919106374391',
-    'EMAIL;TYPE=INTERNET:krunal.dobariya@synchroelectricals.in',
-    'URL:https://www.synchroelectricals.com/',
-    'END:VCARD',
-    ''
-  ].join('\r\n');
-  var blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
-  button.href = URL.createObjectURL(blob);
-  // iPhone/iPad: no download attribute, so Safari can show the contact preview.
-  // Android and computers: save as .vcf, to be opened with Contacts.
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!isIOS) button.download = 'Krunal-Dobariya-Synchro-Contact.vcf';
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "N:Dobariya;Krunal;;;",
+    "FN:Mr. Krunal Dobariya",
+    "ORG:Synchro Electricals Pvt. Ltd.",
+    "TITLE:Director",
+    "TEL;TYPE=CELL,VOICE:+919106374391",
+    "EMAIL;TYPE=INTERNET:krunal.dobariya@synchroelectricals.in",
+    "URL:https://www.synchroelectricals.com/",
+    "END:VCARD"
+  ].join("\r\n");
+
+  button.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    var contactFile = new Blob([vcard], {
+      type: "text/vcard;charset=utf-8"
+    });
+    var fileUrl = URL.createObjectURL(contactFile);
+
+    var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    var downloadLink = document.createElement("a");
+    downloadLink.href = fileUrl;
+
+    if (isIOS) {
+      /*
+       * iOS Safari can preview a vCard when the Blob URL is opened.
+       * The user can then choose "Create New Contact" / "Add to Contacts".
+       */
+      window.location.href = fileUrl;
+    } else {
+      /*
+       * Android browsers generally need to download the VCF first.
+       * A unique filename prevents Chrome's "Download file again?" prompt
+       * when the same contact is saved more than once.
+       * Tap the completed download to open it in the Contacts app.
+       */
+      var uniqueName = "Krunal-Dobariya-Synchro-Contact-" +
+        Date.now() + ".vcf";
+      downloadLink.download = uniqueName;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+    }
+
+    window.setTimeout(function () {
+      URL.revokeObjectURL(fileUrl);
+    }, 60000);
+  });
 })();
 </script>
 </body>
