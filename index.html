@@ -120,8 +120,8 @@ h1{position:relative;z-index:1;font-size:27px;line-height:1.2;margin:9px 0 6px;f
   </article>
 </main>
 <script>
-document.getElementById('saveContact').addEventListener('click', function (event) {
-  event.preventDefault();
+(function () {
+  var button = document.getElementById('saveContact');
   var vcard = [
     'BEGIN:VCARD',
     'VERSION:3.0',
@@ -135,15 +135,10 @@ document.getElementById('saveContact').addEventListener('click', function (event
     'END:VCARD',
     ''
   ].join('\r\n');
-  var url = URL.createObjectURL(new Blob([vcard], { type: 'text/vcard;charset=utf-8' }));
-  var link = document.createElement('a');
-  link.href = url;
-  link.download = 'Krunal-Dobariya-Synchro-Contact.vcf';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-});
+  var blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+  button.href = URL.createObjectURL(blob);
+  button.download = 'Krunal-Dobariya-Synchro-Contact.vcf';
+})();
 </script>
 </body>
 </html>
